@@ -4,11 +4,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"io"
+	"math"
 	"net/url"
 	"os"
+	"os/signal"
+	"strings"
+	"time"
 
-	http "github.com/bogdanfinn/fhttp"
 	"github.com/coalaura/plain/minimal"
 	"github.com/urfave/cli/v3"
 )
@@ -20,7 +22,7 @@ var log = minimal.New()
 func main() {
 	command := &cli.Command{
 		Name:      "gifch",
-		Usage:     "download gifs from various sources",
+		Usage:     "download GIFs and WebP images from direct links, Tenor, Giphy, Imgur, and image pages",
 		Version:   Version,
 		ArgsUsage: "<url>",
 		Action:    run,
@@ -28,12 +30,31 @@ func main() {
 			&cli.StringFlag{
 				Name:    "output",
 				Aliases: []string{"o", "out"},
-				Usage:   "output gif name",
+				Usage:   "output name or directory (extension follows the downloaded format)",
+			},
+			&cli.DurationFlag{
+				Name:  "timeout",
+				Usage: "total time allowed for resolving and downloading",
+				Value: 2 * time.Minute,
+			},
+			&cli.IntFlag{
+				Name:  "retries",
+				Usage: "retry count for temporary request failures",
+				Value: 2,
+			},
+			&cli.Int64Flag{
+				Name:  "max-size",
+				Usage: "maximum download size in bytes",
+				Value: 100 << 20,
 			},
 		},
 	}
 
-	err := command.Run(context.Background(), os.Args)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+
+	err := command.Run(ctx, os.Args)
+	stop()
+
 	log.MustExit(err)
 }
 
@@ -44,54 +65,56 @@ func run(ctx context.Context, cmd *cli.Command) error {
 
 	raw := cmd.Args().First()
 
-	uri, err := url.Parse(raw)
+	uri, err := url.Parse(strings.TrimSpace(raw))
 	if err != nil {
 		return fmt.Errorf("invalid url %q: %v", raw, err)
 	}
 
-	name, err := GetOutputName(uri, cmd.String("output"))
+	err = validateURL(uri)
 	if err != nil {
 		return err
 	}
 
-	log.Stepf("Fetching %q...\n", name)
+	timeout := cmd.Duration("timeout")
+	retries := cmd.Int("retries")
+	maxSize := cmd.Int64("max-size")
+
+	if timeout <= 0 {
+		return errors.New("timeout must be positive")
+	}
+
+	if retries < 0 || retries > 10 {
+		return errors.New("retries must be between 0 and 10")
+	}
+
+	if maxSize <= 0 || maxSize == math.MaxInt64 {
+		return errors.New("max-size must be positive and less than 9223372036854775807")
+	}
+
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
 
 	client, err := NewBrowserClient()
 	if err != nil {
 		return err
 	}
 
-	TransformGifUrl(uri)
+	defer client.Close()
 
-	req, err := http.NewRequest("GET", uri.String(), nil)
+	log.Stepln("Resolving and downloading...")
+
+	fetcher := downloader{
+		client:  client,
+		retries: retries,
+		maxSize: maxSize,
+	}
+
+	name, err := fetcher.download(ctx, uri, cmd.String("output"))
 	if err != nil {
 		return err
 	}
 
-	req.Header = GetImageBrowserHeaders(req)
-
-	resp, err := client.Get(uri.String())
-	if err != nil {
-		return err
-	}
-
-	defer resp.Body.Close()
-
-	// todo: verify response is gif/webp
-
-	log.Stepln("Downloading...")
-
-	file, err := os.OpenFile(name, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0644)
-	if err != nil {
-		return err
-	}
-
-	defer file.Close()
-
-	_, err = io.Copy(file, resp.Body)
-	if err != nil {
-		return err
-	}
+	log.Stepf("Saved %q\n", name)
 
 	return nil
 }
