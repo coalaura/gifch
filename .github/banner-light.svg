@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="180" viewBox="0 0 1040 180" fill="none" role="img" aria-labelledby="title description">
+	<title id="title">gifch</title>
+	<desc id="description">Three frames of a bouncing orange ball slide into a teal folder labeled gifch. Download GIFs and WebP images.</desc>
+	<defs>
+		<style>
+			.wordmark { stroke: #fcf4e3; }
+			.paper { fill: #f5f4ed; stroke: #657f7f; }
+			.edge { stroke: #657f7f; }
+			.ground { stroke: #a5b6b3; }
+			.ball { fill: #ce582f; }
+			.wordmark-dot { fill: #ffae7b; }
+			.shadow { fill: #c9d1c9; }
+			.folder-back { fill: #c1e0d5; stroke: #347e73; }
+			.folder-front { fill: #286e64; stroke: #205b54; }
+		</style>
+		<g id="frame">
+			<rect class="paper" width="174" height="112" rx="2" stroke-width="2"/>
+			<path class="ground" d="M16 88H158" stroke-width="1.5"/>
+		</g>
+	</defs>
+	<path class="folder-back" d="M582 43V13H667L681 27H939V164H582Z" stroke-width="2" stroke-linejoin="round"/>
+	<!-- The same ball in three successive frames makes the incoming images a flipbook. -->
+	<g transform="translate(95 52) rotate(-9)">
+		<path class="edge" d="M-8 9V120H165" stroke-width="2" stroke-linejoin="round"/>
+		<use href="#frame"/>
+		<ellipse class="shadow" cx="51" cy="88" rx="23" ry="4"/>
+		<ellipse class="ball" cx="51" cy="70" rx="22" ry="17"/>
+	</g>
+	<g transform="translate(275 27)">
+		<use href="#frame"/>
+		<ellipse class="shadow" cx="87" cy="88" rx="13" ry="3"/>
+		<circle class="ball" cx="87" cy="33" r="19"/>
+	</g>
+	<g transform="translate(454 24) rotate(9)">
+		<use href="#frame"/>
+		<ellipse class="shadow" cx="123" cy="88" rx="23" ry="4"/>
+		<ellipse class="ball" cx="123" cy="70" rx="22" ry="17"/>
+	</g>
+	<path class="folder-front" d="M573 39H953L930 168H596Z" stroke-width="2" stroke-linejoin="round"/>
+	<!-- Vector lettering keeps the folder label independent of installed fonts. -->
+	<g class="wordmark" transform="translate(634 60) scale(0.85)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+		<path d="M59 34V87C59 113 22 119 7 100M59 57C59 21 5 21 5 57S59 93 59 57Z"/>
+		<path d="M94 34V81M139 81V16C139 -1 151 -7 166 -3M122 34H159"/>
+		<path d="M223 40C204 21 176 34 176 58S204 95 223 76M253 -3V81M253 55C253 26 296 25 296 55V81"/>
+	</g>
+	<circle class="wordmark-dot" cx="713.9" cy="63" r="8.5"/>
+</svg>

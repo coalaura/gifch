@@ -1,4 +1,8 @@
-# gifch
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/banner.svg">
+  <source media="(prefers-color-scheme: light)" srcset=".github/banner-light.svg">
+  <img alt="gifch - a bouncing-ball flipbook sliding into a folder bearing the project name" src=".github/banner-light.svg">
+</picture>
 
 A small CLI tool for downloading GIF and WebP images from direct links, Tenor, Giphy, Imgur, Klipy and HTML image pages.
 
