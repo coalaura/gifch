@@ -22,7 +22,7 @@ var log = minimal.New()
 func main() {
 	command := &cli.Command{
 		Name:      "gifch",
-		Usage:     "download GIFs and WebP images from direct links, Tenor, Giphy, Imgur, and image pages",
+		Usage:     "download GIFs and WebP images from direct links, Tenor, Giphy, Imgur, Klipy and image pages",
 		Version:   Version,
 		ArgsUsage: "<url>",
 		Action:    run,

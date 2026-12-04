@@ -199,7 +199,7 @@ func validateURL(uri *url.URL) error {
 
 func providerReferer(uri *url.URL) *url.URL {
 	host := strings.ToLower(uri.Hostname())
-	providers := [...]string{"tenor.com", "giphy.com", "imgur.com"}
+	providers := [...]string{"tenor.com", "giphy.com", "imgur.com", "klipy.com"}
 
 	for _, provider := range providers {
 		if host == provider || strings.HasSuffix(host, "."+provider) {
